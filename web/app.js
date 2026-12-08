@@ -1015,6 +1015,23 @@ presets("wd-presets", "wd-amount", () => {
   while (u > 0 && u + relayFee(V.relayer, "withdraw", u) > V.balance) u -= Math.max(1, Math.ceil((u + relayFee(V.relayer, "withdraw", u) - V.balance)));
   return u;
 });
+// Amount fields take a plain number only: digits and one decimal point
+// (a comma counts as one), at most 9 whole digits and DEC decimals,
+// the same shape parseAmount accepts.
+function cleanAmount(s) {
+  const [w, ...rest] = s.replace(/,/g, ".").replace(/[^\d.]/g, "").split(".");
+  return rest.length ? `${w.slice(0, 9)}.${rest.join("").slice(0, DEC)}` : w.slice(0, 9);
+}
+for (const id of ["dep-amount", "snd-amount", "wd-amount"]) {
+  const el = $(id);
+  el.addEventListener("input", () => {
+    const clean = cleanAmount(el.value);
+    if (clean === el.value) return;
+    const caret = el.selectionStart - (el.value.length - clean.length);
+    el.value = clean;
+    el.setSelectionRange(Math.max(0, caret), Math.max(0, caret));
+  });
+}
 for (const id of ["dep-amount", "snd-amount", "snd-to", "wd-amount", "wd-to"]) $(id).addEventListener("input", render);
 let routePicked = false;
 document.querySelectorAll("input[name=route]").forEach((r) => { r.onchange = () => { routePicked = true; render(); }; });

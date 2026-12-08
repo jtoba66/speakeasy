@@ -18,14 +18,19 @@ const staticFileLimit = 25 << 20
 // staticHeaders is Cloudflare Pages' _headers: the same security headers
 // `speakeasy web` sends, revalidation for the app files, and a day of
 // caching for the proving keys (their digests are checked on chain).
+// no-transform stops the CDN from changing what it serves, such as adding
+// its analytics script to the page, so visitors get the files in the
+// release's SHA256SUMS. The keys rule drops the first Cache-Control so the
+// two do not merge into "no-cache, public, ...".
 const staticHeaders = `/*
   Content-Security-Policy: %s
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
-  Cache-Control: no-cache
+  Cache-Control: no-cache, no-transform
 /keys/*
-  Cache-Control: public, max-age=86400
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, no-transform
 `
 
 // exportSite writes the app as plain files for a static host: the web
