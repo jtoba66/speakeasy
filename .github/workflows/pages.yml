@@ -1,0 +1,54 @@
+name: pages
+
+# Builds the app and puts it on Cloudflare Pages. A push to any branch gets
+# a preview link; a version tag (v1.2.3) goes live at usespeakeasy.app and
+# attaches the build's SHA256SUMS to that tag's release, so anyone can
+# check the live site with scripts/verify-app.sh.
+#
+# Needs the repository secrets CLOUDFLARE_API_TOKEN (Pages edit) and
+# CLOUDFLARE_ACCOUNT_ID, and a Pages project named speakeasy whose
+# production branch is "production".
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VAULT: gno.land/r/g19m3rt0ahcfe9j75jnjyyk5p2uqfkd55n8vqsml/speakeasy/v0
+  RELAYER_URL: https://relay.usespeakeasy.app
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      - name: Ceremony keys (checked against keys/ceremony/SHA256SUMS)
+        run: scripts/fetch-keys.sh
+      - name: Build
+        run: scripts/build-pages.sh
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BRANCH: ${{ startsWith(github.ref, 'refs/tags/v') && 'production' || github.ref_name }}
+        run: npx --yes wrangler@4 pages deploy dist/pages --project-name speakeasy --branch "$BRANCH" --commit-dirty=true
+      - name: Attach SHA256SUMS to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cp dist/pages/SHA256SUMS app-SHA256SUMS
+          cp dist/pages/build.txt app-build.txt
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "$TAG" --notes "Live at https://usespeakeasy.app. Check it with: scripts/verify-app.sh https://usespeakeasy.app app-SHA256SUMS"
+          gh release upload "$TAG" app-SHA256SUMS app-build.txt --clobber

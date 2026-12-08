@@ -1,0 +1,79 @@
+name: ci
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+env:
+  # The gno release the realm is tested against (what onyx and mainnet run).
+  GNO_REF: 296f29ac3a70e2110bdc84c0975aa43625b31132 # v1.8.1
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      - run: test -z "$(gofmt -l cmd internal tests)" || (gofmt -l cmd internal tests; exit 1)
+      - run: go vet ./...
+      - run: go test ./...
+      - name: WASM prover builds
+        run: GOOS=js GOARCH=wasm go vet ./cmd/wasm && GOOS=js GOARCH=wasm go build -o /tmp/speakeasy.wasm ./cmd/wasm
+      - name: JS syntax
+        run: for f in web/app.js web/relayers.js web/storm.js web/worker.js web/theme.js web/ceremony.js web/admin.js tests/web/*.mjs; do node --check "$f"; done
+
+  realm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: gnolang/gno
+          ref: ${{ env.GNO_REF }}
+          path: gno
+          fetch-depth: 0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      - run: go build -o "$HOME/bin/gno" ./gnovm/cmd/gno
+        working-directory: gno
+      - run: make test-realm GNOROOT="$GITHUB_WORKSPACE/gno" GNO="$HOME/bin/gno"
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: gnolang/gno
+          ref: ${{ env.GNO_REF }}
+          path: gno
+          fetch-depth: 0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Build gnokey and gnodev
+        run: |
+          mkdir -p "$HOME/bin"
+          (cd gno && go build -o "$HOME/bin/gnokey" ./gno.land/cmd/gnokey)
+          (cd gno/contribs/gnodev && go build -o "$HOME/bin/gnodev" .)
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            keys/ceremony/*.pk
+            keys/ceremony/*.r1cs
+          key: ceremony-keys-${{ hashFiles('keys/ceremony/SHA256SUMS') }}
+      - name: Ceremony keys (from the release, checked against SHA256SUMS)
+        run: make keys
+      - run: make e2e GNOROOT="$GITHUB_WORKSPACE/gno"
+      - name: Browser for the web test
+        run: cd tests/web && npm ci && npx playwright-core install --with-deps chromium
+      - run: make e2e-web GNOROOT="$GITHUB_WORKSPACE/gno"

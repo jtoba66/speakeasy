@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speakeasy ceremony</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Contribute randomness to the Speakeasy trusted setup.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131a17'/%3E%3Cpath d='M10 26V13a6 6 0 0 1 12 0v13' fill='none' stroke='%23d4af6a' stroke-width='2.6' stroke-linecap='round'/%3E%3Crect x='12.2' y='14' width='7.6' height='3' rx='1.5' fill='%23d4af6a'/%3E%3C/svg%3E">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0e1311">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="ceremony.css?v=6">
+<script src="theme.js"></script>
+</head>
+<body class="cer">
+<header class="top cer-top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="door" d="M6 21V9a6 6 0 0 1 12 0v12"/><rect class="slot" x="8.2" y="10" width="7.6" height="2.6" rx="1.3"/><circle class="knob" cx="15.2" cy="16.4" r="1"/></svg></span>
+    <span class="wordmark">Speakeasy <span>Setup ceremony</span></span>
+  </div>
+  <div class="top-right"><span class="net" id="net"><span class="dot"></span><span id="net-text">Connecting…</span></span></div>
+</header>
+
+<main class="wrap cer-wrap">
+  <section class="cer-intro">
+    <div>
+      <span class="eyebrow">Trusted setup</span>
+      <h1>Help make private GNOT safe</h1>
+      <p class="lede">Speakeasy's proofs rely on keys made from secret randomness. This ceremony mixes in randomness from many people, one after another. <strong>If even one of them throws theirs away, nobody can ever forge a proof.</strong></p>
+    </div>
+    <div class="tally" aria-label="Ceremony">
+      <div class="tally-main"><span class="v" id="c-count">0</span><span class="k">contributions</span></div>
+      <div class="chain" id="c-chain" aria-hidden="true"></div>
+      <dl class="tally-rows">
+        <div><dt>Waiting</dt><dd id="c-queue">0</dd></div>
+        <div><dt>Contributing now</dt><dd id="c-current">nobody</dd></div>
+        <div><dt id="c-closes-k">Closes</dt><dd id="c-closes">not announced</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="card panel-c" id="panel" data-state="loading" aria-live="polite">
+    <div class="pstate" data-for="loading"><p class="muted">Connecting to the coordinator…</p></div>
+
+    <div class="pstate" data-for="idle" id="join-card">
+      <h2>Add your randomness</h2>
+      <p class="lede">Takes about 10 minutes in a browser once your turn comes. Keep this tab open; it runs by itself.</p>
+      <form class="join-row" id="join-form">
+        <label for="c-name" class="sr">Your name or handle</label>
+        <input id="c-name" maxlength="64" autocomplete="off" placeholder="Your name or handle, shown in the public log">
+        <button id="c-join" class="big-btn" type="submit">Join the line</button>
+      </form>
+      <p class="hint">Faster from a terminal (seconds instead of minutes): <code id="c-cli">speakeasy ceremony contribute2 -coordinator URL</code></p>
+    </div>
+
+    <div class="pstate" data-for="queued" id="wait-card">
+      <div class="big-line"><span class="spinner" aria-hidden="true"></span><h2 id="wait-title">You are in line</h2></div>
+      <p class="lede" id="wait-text"></p>
+      <p class="hint">Your turn starts by itself. Leaving this page gives your place up.</p>
+      <div class="row"><button id="c-leave" class="secondary small" type="button">Leave the line</button></div>
+    </div>
+
+    <div class="pstate" data-for="turn">
+      <div class="row between"><h2>Your turn</h2><span class="clock" id="c-deadline"></span></div>
+      <p class="lede">Adding your randomness to each circuit. Keep this tab open.</p>
+      <ol class="circuits" id="c-steps"></ol>
+    </div>
+
+    <div class="pstate" data-for="done" id="done-card">
+      <div class="big-line"><span class="okmark" aria-hidden="true"></span><h2>Thank you. Contribution <span id="d-n"></span> is in.</h2></div>
+      <p class="lede">Post this somewhere public (a post, a gist) so anyone can check your contribution is in the transcript. Your randomness was never stored and is gone.</p>
+      <textarea id="d-attest" readonly rows="6" class="mono-in"></textarea>
+      <div class="row"><button id="d-copy" type="button">Copy</button><button id="d-again" class="secondary" type="button">Done</button></div>
+    </div>
+
+    <div class="pstate" data-for="failed">
+      <h2>That did not go through</h2>
+      <p class="lede" id="fail-text"></p>
+      <div class="row"><button id="c-retry" type="button">Join the line again</button></div>
+    </div>
+
+    <div class="pstate" data-for="closed">
+      <h2>The ceremony is closed</h2>
+      <p class="lede" id="closed-text"></p>
+    </div>
+  </section>
+
+  <section class="card" id="plan-card" hidden aria-label="Schedule">
+    <div class="row between"><h2>Schedule</h2><a class="link" href="transcript/plan.json">plan.json</a></div>
+    <dl class="plan">
+      <dt id="p-closes-k">Open until</dt><dd><span id="p-closes"></span> <span class="muted" id="p-left"></span></dd>
+      <dt>Contributions needed</dt><dd id="p-min"></dd>
+      <dt>Sealed with</dt><dd><span id="p-beacon"></span> <a class="link" id="p-beacon-link" target="_blank" rel="noopener noreferrer">check</a></dd>
+      <dt>Starting state</dt><dd class="mono" id="p-start"></dd>
+    </dl>
+    <p class="hint">Fixed before the first contribution and cannot change. The final keys also mix in the drand value above, published by an independent network after the close, so nobody, the organizers included, can know it while contributions are open.</p>
+  </section>
+
+  <section class="card warn-card" id="noplan-card" hidden>
+    <p><strong>No schedule announced.</strong> This coordinator has no closing time or beacon round: fine for a test run, not for a real ceremony.</p>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 class="sr-only" id="how-title">How it works</h2>
+    <div class="how-step"><span class="n">1</span><h3>Wait your turn</h3><p>One person at a time. Your place is held while this tab is open.</p></div>
+    <div class="how-step"><span class="n">2</span><h3>Add randomness</h3><p>Your browser mixes fresh secret randomness into each circuit and forgets it. It never leaves the page.</p></div>
+    <div class="how-step"><span class="n">3</span><h3>Publish your hashes</h3><p>The coordinator checks your work before accepting it. Post your hashes; anyone can re-check the whole chain.</p></div>
+  </section>
+
+  <section class="card">
+    <div class="row between"><h2>Public log</h2><a class="link" href="transcript/log.json">log.json</a></div>
+    <div class="table-wrap flat">
+      <table class="notes">
+        <thead><tr><th>#</th><th>Contributor</th><th>Time</th><th>Hashes</th></tr></thead>
+        <tbody id="c-log"><tr><td colspan="4" class="muted">No contributions yet.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="logbox show">
+    <summary>Event log</summary>
+    <section class="log" aria-live="polite" id="log"></section>
+  </details>
+</main>
+<script src="ceremony.js?v=5"></script>
+</body>
+</html>

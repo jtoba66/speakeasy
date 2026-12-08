@@ -1,0 +1,16 @@
+keys/dev/*.pk
+keys/dev/*.r1cs
+realm/.deps/
+web/speakeasy.wasm
+web/wasm_exec.js
+tests/web/node_modules/
+tests/web/*.png
+/speakeasy
+/.shots*/
+/.demo/
+docs/paper/build/
+docs/paper/paper.html
+dist/
+keys/ceremony/*.pk
+keys/ceremony/*.r1cs
+.DS_Store

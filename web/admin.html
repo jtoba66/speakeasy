@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speakeasy ceremony · coordinator</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131a17'/%3E%3Cpath d='M10 26V13a6 6 0 0 1 12 0v13' fill='none' stroke='%23d4af6a' stroke-width='2.6' stroke-linecap='round'/%3E%3Crect x='12.2' y='14' width='7.6' height='3' rx='1.5' fill='%23d4af6a'/%3E%3C/svg%3E">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0e1311">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="ceremony.css?v=5">
+<script src="theme.js"></script>
+</head>
+<body class="cer adm">
+<header class="top cer-top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="door" d="M6 21V9a6 6 0 0 1 12 0v12"/><rect class="slot" x="8.2" y="10" width="7.6" height="2.6" rx="1.3"/><circle class="knob" cx="15.2" cy="16.4" r="1"/></svg></span>
+    <span class="wordmark">Speakeasy <span>Ceremony coordinator</span></span>
+  </div>
+  <div class="top-right"><a class="link" href="ceremony.html">Public page</a><span class="net" id="net"><span class="dot"></span><span id="net-text">Signed out</span></span></div>
+</header>
+
+<main class="wrap cer-wrap adm-wrap">
+  <section class="card" id="login">
+    <h2>Coordinator sign-in</h2>
+    <p class="lede">Paste the admin token (SPEAKEASY_CEREMONY_ADMIN). It stays in this tab only and is sent to this coordinator and nowhere else.</p>
+    <form class="join-row" id="login-form">
+      <label for="tok" class="sr">Admin token</label>
+      <input id="tok" type="password" autocomplete="off" placeholder="Admin token">
+      <button class="big-btn" type="submit">Sign in</button>
+    </form>
+    <p class="hint" id="login-err"></p>
+  </section>
+
+  <div id="dash" hidden>
+    <section class="adm-head">
+      <div>
+        <span class="eyebrow" id="a-state">Open</span>
+        <h1 id="a-title">Ceremony in progress</h1>
+        <p class="lede" id="a-sub"></p>
+      </div>
+      <div class="adm-actions">
+        <button class="secondary" id="a-skip" type="button">End current turn</button>
+        <button class="danger" id="a-close" type="button">Close ceremony</button>
+      </div>
+    </section>
+
+    <section class="adm-stats">
+      <div class="tally"><div class="tally-main"><span class="v" id="a-count">0</span><span class="k">contributions</span></div><div class="chain" id="a-chain" aria-hidden="true"></div><p class="hint" id="a-need"></p></div>
+      <div class="tally"><div class="tally-main"><span class="v" id="a-queue">0</span><span class="k">in line</span></div><p class="hint">Each turn up to <span id="a-slot"></span>.</p></div>
+      <div class="tally"><div class="tally-main"><span class="v" id="a-rej">0</span><span class="k">rejected uploads</span></div><p class="hint">Bad or replayed uploads, refused on arrival.</p></div>
+    </section>
+
+    <section class="card invite" id="a-invite">
+      <div class="row between"><h2>Invite contributors</h2><span class="hint">Share these anywhere: they reveal nothing secret.</span></div>
+      <div class="inv-row"><span class="k">Page link</span><code id="i-link"></code><button class="secondary small" type="button" data-copy="i-link">Copy</button></div>
+      <div class="inv-row"><span class="k">Terminal</span><code id="i-cli"></code><button class="secondary small" type="button" data-copy="i-cli">Copy</button></div>
+      <div class="inv-row inv-msg"><span class="k">Announcement</span><textarea id="i-msg" rows="5" readonly></textarea><button class="secondary small" type="button" data-copy="i-msg">Copy</button></div>
+    </section>
+
+    <section class="card panel-c" id="a-turn-card">
+      <div class="row between"><h2>Current turn</h2><span class="clock" id="a-clock"></span></div>
+      <div id="a-turn"></div>
+    </section>
+
+    <div class="adm-cols">
+      <section class="card">
+        <h2>Line</h2>
+        <ol class="adm-line" id="a-line"></ol>
+      </section>
+      <section class="card">
+        <h2>Activity</h2>
+        <ol class="adm-events" id="a-events"></ol>
+      </section>
+    </div>
+
+    <section class="card" id="a-plan-card">
+      <div class="row between"><h2>Plan</h2><a class="link" href="transcript/plan.json">plan.json</a></div>
+      <dl class="plan" id="a-plan"></dl>
+    </section>
+  </div>
+</main>
+<script src="admin.js?v=3"></script>
+</body>
+</html>

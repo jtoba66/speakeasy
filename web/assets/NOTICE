@@ -1,0 +1,13 @@
+adena.png and gnot.svg are unmodified copies from the Adena wallet
+(https://github.com/onbloc/adena-wallet, commit
+8cf1bc9c1d9289e3efe9183e399236427532192b):
+
+  adena.png  packages/adena-extension/public/icons/icon128.png
+  gnot.svg   packages/adena-extension/src/assets/icons/tokens/gnot.svg
+
+They are licensed under the GNU General Public License v3.0
+(https://www.gnu.org/licenses/gpl-3.0.html), not under this project's
+Apache-2.0 license. The Adena name and logo and the GNOT logo belong to
+their owners and are used only to identify the wallet and the token.
+
+doorway.jpg was made for this project and is part of it.
