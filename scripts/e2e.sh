@@ -366,10 +366,11 @@ echo "fees: ok (0.75% to the treasury on pool and vault withdrawals and vault re
 TOKEN=gno.land/r/demo/defi/foo20.FOO
 tbal() { gnokey query vm/qeval -remote "$REMOTE" -data "gno.land/r/demo/defi/foo20.BalanceOf(\"$1\")" 2>/dev/null | sed -n 's/^data: (\([0-9]*\) int64)$/\1/p'; }
 POOLT=gno.land/r/speakeasytest/pooltok; VAULTT=gno.land/r/speakeasytest/vaulttok
+# gnodev loads foo20 on first use, and the deploy needs it registered.
+SPEAKEASY_MNEMONIC="$USER_MNEMONIC" "$SHIELD" call -path gno.land/r/demo/defi/foo20 -func Faucet
 SPEAKEASY_MNEMONIC="$USER_MNEMONIC" "$SHIELD" deploy -pool "$POOLT" -token "$TOKEN" -denom 100
 SPEAKEASY_MNEMONIC="$USER_MNEMONIC" "$SHIELD" deploy -pool "$VAULTT" -src realm/r/speakeasy/vault -token "$TOKEN"
 "$SHIELD" status -pool "$POOLT" | grep -q "note size: 100 FOO" || { echo "FAIL: token pool note size"; exit 1; }
-SPEAKEASY_MNEMONIC="$USER_MNEMONIC" "$SHIELD" call -path gno.land/r/demo/defi/foo20 -func Faucet
 T0=$(tbal "$USER")
 SPEAKEASY_MNEMONIC="$USER_MNEMONIC" "$SHIELD" deposit -pool "$POOLT" -n 2 -insert -wallet "$WORK/tok.json"
 [[ "$(tbal "$USER")" == "$(( T0 - 2000000 ))" ]] || { echo "FAIL: two 100 FOO deposits should take 2000000 base units"; exit 1; }
