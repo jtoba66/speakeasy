@@ -302,10 +302,10 @@ unchanged: a note's amount is just a number of base units.
   public wrap/unwrap step); one multi-asset pool (asset type would have to
   be hidden in the circuit, a new circuit and ceremony).
 - *Tested:* generated filetest realms (`realm/r/speakeasytest/pooltoken`,
-  `vaulttoken`) with foo20, CLI and browser e2e on gnodev.
+  `vaulttoken`) with foo20, and the CLI e2e on gnodev.
 - *One account, several vaults; gas along with tokens:* a shielded key
-  works in any vault, so the app and CLI use one account everywhere (the
-  app's asset switcher). A token withdrawal can bring GNOT for gas to the
+  works in any vault, so the CLI uses one account everywhere (the web app
+  shows the GNOT vault only). A token withdrawal can bring GNOT for gas to the
   same fresh address, as a second withdrawal from the GNOT vault, made
   first so a failure leaves the tokens untouched. The two withdrawals
   are visibly linked by their shared recipient, which is the point.
@@ -389,8 +389,8 @@ withdraw that deposit's value publicly to itself, approved or not.
 
 ### 6.3 Batched withdrawals, and mixing rounds that share a transaction
 Several withdrawals go out as one transaction with one `Withdraw` call
-each (`POST /v1/withdraw/batch`, up to 8; `speakeasy withdraw -n 3`; a
-multi-note picker in the app). With mixing on, a round puts different
+each (`POST /v1/withdraw/batch`, up to 8; `speakeasy withdraw -n 3`). The web
+app does not batch withdrawals. With mixing on, a round puts different
 users' withdrawals from the same pool into one transaction, and falls back
 to one transaction each if the combined one fails.
 
@@ -840,7 +840,7 @@ Accepted, with reasons:
 | Waku peer-to-peer relayer network (as Railgun uses) | Backlog | Solves relayer discovery more than IP privacy (the first peer still sees your IP); needs a large network to be private; its spam protection registers members on another chain; replaces the relayer interface. Worth it once several independent relayers exist, ideally over Tor. |
 | Network-level privacy in the chain (Monero's Dandelion++) | Not possible | Requires a chain change (§1.1). |
 | Front end served from the chain (gnoweb + fingerprint registry) | Backlog | Removes hosting risk, but needs a loader and key-fingerprint registry; onion hosting covers most of the risk first. |
-| Token vaults and private swaps on the testnet | After the hackathon | Built and tested on a local chain in the realms, the CLI and the app (asset switcher, token deposits, swaps; §4.7, §6.7). Not deployed on onyx: each token vault is a new realm with its own deploy statement and checks, and swaps need an adapter for an exchange that trades the token there. |
+| Token vaults and private swaps on the testnet | After the hackathon | Built and tested on a local chain in the realms, the CLI and the relayer (token deposits, swaps; §4.7, §6.7). The web app shows the GNOT vault only. Not deployed on onyx: each token vault is a new realm with its own deploy statement and checks, and swaps need an adapter for an exchange that trades the token there. |
 | PLONK / universal setup | Rejected | No native verifier support; larger proofs (§2.1). |
 | Mandatory compliance screening | Rejected | A gatekeeper over everyone's funds; association sets give compliance without one (§5.1). |
 | Any operator or "auditor" master key | Rejected | A backdoor. Disclosure is the owner's choice, via viewing keys (§4.2). |

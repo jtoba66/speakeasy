@@ -134,7 +134,7 @@ section 9 references).
 
 > **Status: built** for swaps (the vault's `Call` and `TransactFor`, a
 > reference adapter `realm/r/speakeasytest/swap`, test AMM, relayer `/v1/vault/swap`,
-> `speakeasy vault swap`, and the app's Swap action). Re-shielding uses
+> and `speakeasy vault swap`; the web app has no Swap action). Re-shielding uses
 > option 1's floor; the surplus goes to the relayer as a tip rather than
 > a relayer-proved remainder note. See decisions §6.7.
 

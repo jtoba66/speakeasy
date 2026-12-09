@@ -17,7 +17,6 @@ git ls-files --cached --others --exclude-standard -z |
   while IFS= read -r -d '' f; do
     [[ -e "$f" ]] || continue # deleted in the working tree
     [[ "$f" == notes/* ]] && continue # internal notes stay private
-    [[ "$f" == docs/paper/* ]] && continue # paper returns once rebuilt
     mkdir -p "$dest/$(dirname "$f")"
     cp -p "$f" "$dest/$f"
   done
