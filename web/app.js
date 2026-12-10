@@ -51,16 +51,41 @@ function prover(fn, ...args) {
   });
 }
 
-async function abciQuery(path, data) {
-  let j;
+// cfg.rpc may list several nodes, comma separated. A call goes to the node
+// that last answered and moves on only when a node cannot be reached; an
+// error a node returns about the query itself is final. A node is used only
+// after it says it serves cfg.chainId.
+const rpcList = () => String(cfg.rpc || "").split(",").map((u) => u.trim()).filter(Boolean);
+let rpcAt = 0;
+const rpcOk = new Set();
+async function rpcPost(url, method, params) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 20000);
   try {
-    const res = await fetch(cfg.rpc, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "abci_query", params: { path, data: btoa(data) } }),
-    });
-    j = await res.json();
-  } catch { throw new Error("chain unreachable"); }
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: ctl.signal });
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+async function rpcCall(method, params) {
+  const list = rpcList();
+  for (let i = 0; i < list.length; i++) {
+    const k = (rpcAt + i) % list.length;
+    try {
+      if (!rpcOk.has(list[k])) {
+        const st = await rpcPost(list[k], "status", {});
+        if (st.result.node_info.network !== cfg.chainId) continue;
+        rpcOk.add(list[k]);
+      }
+      const j = await rpcPost(list[k], method, params);
+      rpcAt = k;
+      return j;
+    } catch { /* unreachable: try the next node */ }
+  }
+  throw new Error("chain unreachable");
+}
+
+async function abciQuery(path, data) {
+  const j = await rpcCall("abci_query", { path, data: btoa(data) });
   if (j.error) throw new Error(j.error.message || "rpc error");
   const r = j.result.response.ResponseBase;
   if (r.Error) {
@@ -222,12 +247,15 @@ async function boot() {
   if (/^https:\/\//.test(cfg.gnoweb || "")) { $("foot-vault").href = cfg.gnoweb; $("foot-vault").hidden = false; }
   if (cfg.devSigner) installDevWallet();
   showAdenaState();
-  // The node must serve the chain this app is configured for.
-  try {
-    const r = await fetch(cfg.rpc, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "status", params: {} }) });
-    const net = (await r.json()).result.node_info.network;
-    if (net !== cfg.chainId) { setNet("wrong network", false); $("pool-line").textContent = `The node serves ${net}, not ${cfg.chainId}. Refusing to continue.`; return; }
-  } catch { /* refreshPool reports it */ }
+  // A node must serve the chain this app is configured for; rpcCall skips
+  // any that does not, so only a list where none does stops here.
+  try { await rpcCall("status", {}); }
+  catch (e) {
+    const nets = await Promise.all(rpcList().map((u) => rpcPost(u, "status", {}).then((st) => st.result.node_info.network, () => "")));
+    const net = nets.find(Boolean);
+    if (net) { setNet("wrong network", false); $("pool-line").textContent = `The node serves ${net}, not ${cfg.chainId}. Refusing to continue.`; return; }
+    /* none reachable: refreshPool reports it */
+  }
   await loadGasPrice();
   try {
     V.protocolBps = await qNum("ProtocolFee()", "int64");
@@ -481,7 +509,7 @@ async function switchNetwork() {
   const r = await withAdena(async (a) => {
     let r = await a.SwitchNetwork(cfg.chainId);
     if (r && r.type === "UNADDED_NETWORK" && typeof a.AddNetwork === "function") {
-      await a.AddNetwork({ chainId: cfg.chainId, chainName: cfg.chainName || cfg.chainId, rpcUrl: cfg.rpc });
+      await a.AddNetwork({ chainId: cfg.chainId, chainName: cfg.chainName || cfg.chainId, rpcUrl: rpcList()[rpcAt] });
       r = await a.SwitchNetwork(cfg.chainId);
     }
     return r;

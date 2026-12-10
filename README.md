@@ -269,7 +269,7 @@ host of the hosted app (Cloudflare). Two ways to cut that down:
 make keys web
 CGO_ENABLED=0 go run ./cmd/speakeasy web -listen 127.0.0.1:8090 -tor off \
   -vault gno.land/r/g19m3rt0ahcfe9j75jnjyyk5p2uqfkd55n8vqsml/speakeasy/v0 \
-  -vault-relayer-url <relayer URL> -remote https://rpc.onyx.testnets.gno.land:443 \
+  -vault-relayer-url <relayer URL> -remote https://rpc.onyx.testnets.gno.land:443,https://rpc.onyx-1.gno.aviaone.com \
   -chainid onyx-1 -chain-name "Gno.land onyx"
 ```
 

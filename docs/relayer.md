@@ -21,6 +21,12 @@ rate limits see client IPs) and, ideally, also publish it as an onion
 service (`-onion DIR`). Keep `-ops-listen` private: bind it to localhost or
 a management network.
 
+`-remote` takes one node or a comma-separated list. The relayer sends each
+request to the node that last answered and moves to the next only when one
+cannot be reached; every node that answers at startup must serve the
+configured chain id. The app's `config.json` `rpc` field works the same
+way, so the hosted app lists the same nodes.
+
 | Flag | Default | What it does |
 |---|---|---|
 | `-fee` | 0 (priced from gas) | fixed fee per withdrawal, in ugnot (or the token's base unit for a token pool) |

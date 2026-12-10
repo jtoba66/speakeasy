@@ -9,7 +9,8 @@ cd "$(dirname "$0")/.."
 : "${VAULT:?set VAULT to the deployed vault realm path}"
 : "${RELAYER_URL:?set RELAYER_URL to the public https URL of the relayer}"
 CHAIN=onyx-1
-RPC=https://rpc.onyx.testnets.gno.land:443
+# Nodes in failover order: the official RPC, then a community one.
+RPC=https://rpc.onyx.testnets.gno.land:443,https://rpc.onyx-1.gno.aviaone.com
 OUT=${OUT:-dist/pages}
 KEYS=${SPEAKEASY_KEYS:-keys/ceremony}
 [[ -f $KEYS/transact.pk ]] || { echo "$KEYS has no proving keys: run make keys (they must be the ones the vault was deployed with)" >&2; exit 1; }

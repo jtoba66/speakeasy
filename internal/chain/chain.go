@@ -57,31 +57,39 @@ type Client struct {
 	nullSet map[fr.Element]bool
 }
 
-// Dial connects to cfg.RPC.
+// Dial connects to cfg.RPC: one node, or several separated by commas that
+// it fails over between (see failoverCaller).
 func Dial(cfg Config, signer gnoclient.Signer) (*Client, error) {
 	if cfg.Pool == "" {
 		cfg.Pool = DefaultPool
 	}
-	var rpc *rpcclient.RPCClient
-	if proxyOn {
-		rpc = rpcclient.NewRPCClient(newProxyCaller(cfg.RPC))
-	} else {
-		var err error
-		if rpc, err = rpcclient.NewHTTPClient(cfg.RPC); err != nil {
-			return nil, err
+	urls := splitRPC(cfg.RPC)
+	if len(urls) == 0 {
+		return nil, errors.New("chain: no node RPC address")
+	}
+	fc, err := newFailoverCaller(urls)
+	if err != nil {
+		return nil, err
+	}
+	// A signature over the wrong chain id only fails later as a generic
+	// "signature verification failed", so every node that answers must
+	// serve cfg.ChainID. A node that is down now is kept as a fallback.
+	reached := 0
+	for i, u := range urls {
+		st, err := rpcclient.NewRPCClient(fc.callers[i]).Status(context.Background(), nil)
+		if err != nil {
+			continue
+		}
+		reached++
+		if got := st.NodeInfo.Network; cfg.ChainID != "" && got != cfg.ChainID {
+			return nil, fmt.Errorf("chain: node %s serves chain %q, not %q", u, got, cfg.ChainID)
 		}
 	}
-	c := &Client{cfg: cfg, gc: &gnoclient.Client{Signer: signer, RPCClient: rpc}}
-	// A signature over the wrong chain id only fails later as a generic
-	// "signature verification failed"; check once up front.
-	st, err := rpc.Status(context.Background(), nil)
-	if err != nil {
-		return nil, fmt.Errorf("chain: cannot reach %s: %w", cfg.RPC, err)
+	if reached == 0 {
+		return nil, fmt.Errorf("chain: cannot reach %s", cfg.RPC)
 	}
-	if got := st.NodeInfo.Network; cfg.ChainID != "" && got != cfg.ChainID {
-		return nil, fmt.Errorf("chain: node %s serves chain %q, not %q", cfg.RPC, got, cfg.ChainID)
-	}
-	return c, nil
+	rpc := rpcclient.NewRPCClient(fc)
+	return &Client{cfg: cfg, gc: &gnoclient.Client{Signer: signer, RPCClient: rpc}}, nil
 }
 
 // CheckVK compares a verifying key digest with the one compiled into the

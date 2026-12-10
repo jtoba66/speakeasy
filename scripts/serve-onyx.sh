@@ -16,7 +16,8 @@ cd "$(dirname "$0")/.."
 : "${VAULT:?set VAULT to the deployed vault realm path}"
 : "${RELAYER_URL:?set RELAYER_URL to the public https URL of the relayer}"
 CHAIN=onyx-1
-RPC=https://rpc.onyx.testnets.gno.land:443
+# Nodes in failover order: the official RPC, then a community one.
+RPC=https://rpc.onyx.testnets.gno.land:443,https://rpc.onyx-1.gno.aviaone.com
 if [[ -z "${SPEAKEASY_MNEMONIC:-}" ]]; then
   read -r -s -p "relayer mnemonic: " SPEAKEASY_MNEMONIC; echo
   export SPEAKEASY_MNEMONIC

@@ -28,7 +28,7 @@ type chainFlags struct {
 }
 
 func (c *chainFlags) register(fs *flag.FlagSet) {
-	fs.StringVar(&c.rpc, "remote", "http://127.0.0.1:26657", "node RPC address")
+	fs.StringVar(&c.rpc, "remote", "http://127.0.0.1:26657", "node RPC address; a comma-separated list fails over in order")
 	fs.StringVar(&c.chainID, "chainid", "dev", "chain ID")
 	fs.StringVar(&c.pool, "pool", chain.DefaultPool, "pool realm path")
 	fs.StringVar(&c.gasFee, "gas-fee", "auto", "fee per transaction, or auto to price from the chain's gas price")
