@@ -958,7 +958,7 @@ function renderWithdraw() {
   $("route-hint").textContent = V.full
     ? "The vault is full and only pays out whole notes: your two largest notes are withdrawn in full."
     : p.via === "relayer"
-      ? "The relayer sends the withdrawal and keeps a small fee. The recipient needs no gas and nothing links back to you."
+      ? "The relayer sends the withdrawal and keeps a small fee. The recipient needs no gas, and your wallet never touches it."
       : session && session.kind === "adena" && linkedAccounts().slice(0, -1).includes(session.address)
         ? `Gas would be paid by ${short(session.address)}, which you deposited from. Switch to another account in Adena first.`
         : session && session.kind === "adena" ? `Gas is paid by ${short(session.address)}, the account active in Adena.` : "Your wallet sends it and pays gas. Use a different account than the one you deposited from.";
