@@ -1589,7 +1589,7 @@ function showChainView(item) {
   let body;
   if (item.kind === "deposit") {
     body = `<div class="chain-saw"><dl>${row("Signed by", esc(item.from))}${row("Sent", `${esc(gnot(item.amount))} to the vault`)}${row("Data", "a proof, two random looking commitments, an encrypted note")}${row("Tx", tx)}</dl></div>
-      <div class="note-box">Anyone can see this account put ${esc(gnot(item.amount))} into the vault. Nobody can see where it goes next.</div>`;
+      <div class="note-box">Anyone can see this account put ${esc(gnot(item.amount))} into the vault. What happens to it inside the vault stays private.</div>`;
   } else if (item.kind === "withdraw") {
     body = `<div class="chain-saw"><dl>${row("Signed by", esc(item.sender || "") + (item.via === "relayer" ? " (relayer)" : " (your wallet)"))}${row("Paid", `${esc(gnot(item.received || item.amount))} to ${esc(item.to)}`)}${row("Data", "two nullifiers, two new commitments, a proof")}${row("Tx", tx)}</dl></div>
       <div class="note-box">Nothing here points at a deposit. The proof only says the notes spent were among the ${item.setSize || "many"} in the vault.</div>`;

@@ -319,7 +319,9 @@ We are asking the gno core team for two things:
 
 1. **BLS12-381 in Gno's standard library,** mirroring `crypto/bn254`.
    Speakeasy then moves its circuits to that curve and runs a new
-   ceremony; the realms, relayer and app stay as they are. Ethereum,
+   ceremony; the realms, relayer and app stay as they are. We asked for
+   it in [gnolang/gno#6572](https://github.com/gnolang/gno/issues/6572#issuecomment-7588148328),
+   where the gno team is discussing deprecating `crypto/bn254`. Ethereum,
    Zcash and Filecoin rely on BLS12-381. It is still a curve, so it does
    not answer a quantum computer.
 2. **A built in STARK checker, for post-quantum safety.** We built a
