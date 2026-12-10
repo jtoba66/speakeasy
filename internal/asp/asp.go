@@ -16,7 +16,7 @@ import (
 
 	"github.com/consensys/gnark-crypto/ecc/bn254/fr"
 
-	"github.com/jtoba66/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
 )
 
 // Set is the published form of an association set: its root and leaves,

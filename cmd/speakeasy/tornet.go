@@ -12,8 +12,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/jtoba66/speakeasy/internal/chain"
-	"github.com/jtoba66/speakeasy/internal/tor"
+	"github.com/speakeasy-gno/speakeasy/internal/chain"
+	"github.com/speakeasy-gno/speakeasy/internal/tor"
 )
 
 // Network privacy for client commands. The node and the relayer see the IP

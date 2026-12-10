@@ -14,9 +14,9 @@ import (
 
 	"github.com/consensys/gnark/logger"
 
-	"github.com/jtoba66/speakeasy/internal/merkle"
-	"github.com/jtoba66/speakeasy/internal/note"
-	"github.com/jtoba66/speakeasy/internal/zk"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/note"
+	"github.com/speakeasy-gno/speakeasy/internal/zk"
 )
 
 var keys = map[string]*zk.Keys{}

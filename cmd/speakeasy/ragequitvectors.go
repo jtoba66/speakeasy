@@ -9,10 +9,10 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bn254/fr"
 	"github.com/gnolang/gno/gnovm/pkg/gnolang"
 
-	"github.com/jtoba66/speakeasy/internal/circuits"
-	"github.com/jtoba66/speakeasy/internal/merkle"
-	"github.com/jtoba66/speakeasy/internal/shielded"
-	"github.com/jtoba66/speakeasy/internal/zk"
+	"github.com/speakeasy-gno/speakeasy/internal/circuits"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/shielded"
+	"github.com/speakeasy-gno/speakeasy/internal/zk"
 )
 
 // Ragequit is tested on a generated copy of the vault deployed with an

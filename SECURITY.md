@@ -12,7 +12,7 @@ Foundation advised treating BN254 as insecure; no break has been shown. A mainne
 
 Please do not open a public issue. Report it privately through GitHub:
 **Security**, then **Report a vulnerability**, on this repository
-(https://github.com/jtoba66/speakeasy/security/advisories/new).
+(https://github.com/speakeasy-gno/speakeasy/security/advisories/new).
 
 Include what an attacker can do, the steps or a proof of concept, and the
 realm path or commit you tested. One report per issue. We answer within

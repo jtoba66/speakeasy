@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jtoba66/speakeasy/internal/chain"
+	"github.com/speakeasy-gno/speakeasy/internal/chain"
 )
 
 // With mixing on, requests wait for a round and every one completes; the

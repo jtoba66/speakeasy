@@ -24,7 +24,7 @@ import (
 	"github.com/consensys/gnark/frontend"
 	"github.com/consensys/gnark/frontend/cs/r1cs"
 
-	"github.com/jtoba66/speakeasy/internal/circuits"
+	"github.com/speakeasy-gno/speakeasy/internal/circuits"
 )
 
 // Circuit names double as key file stems and Gno identifiers.

@@ -21,9 +21,9 @@ Recovery Key to keep safe, the way Railgun and Privacy Pools wallets work.
 **Live on onyx:** the app is at https://usespeakeasy.app, the vault realm
 is [gno.land/r/g19m3rt0ahcfe9j75jnjyyk5p2uqfkd55n8vqsml/speakeasy/v0](https://onyx.testnets.gno.land/r/g19m3rt0ahcfe9j75jnjyyk5p2uqfkd55n8vqsml/speakeasy/v0)
 and the relayer is at https://relay.usespeakeasy.app. The checksums of
-the live build are on the [latest release](https://github.com/jtoba66/speakeasy/releases/latest)
+the live build are on the [latest release](https://github.com/speakeasy-gno/speakeasy/releases/latest)
 ([how to check it](#checking-the-hosted-app)), and the proving keys are on
-the [ceremony release](https://github.com/jtoba66/speakeasy/releases/tag/ceremony-2026-12-02).
+the [ceremony release](https://github.com/speakeasy-gno/speakeasy/releases/tag/ceremony-2026-12-02).
 
 <p>
 <img src="docs/screenshots/withdraw-review.png" width="49%" alt="Reviewing a withdrawal sent by a relayer, with privacy warnings">

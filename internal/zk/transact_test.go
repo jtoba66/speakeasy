@@ -9,9 +9,9 @@ import (
 	"github.com/consensys/gnark/frontend"
 	"github.com/consensys/gnark/test"
 
-	"github.com/jtoba66/speakeasy/internal/circuits"
-	"github.com/jtoba66/speakeasy/internal/merkle"
-	"github.com/jtoba66/speakeasy/internal/shielded"
+	"github.com/speakeasy-gno/speakeasy/internal/circuits"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/shielded"
 )
 
 // to is the outputs' recipients.

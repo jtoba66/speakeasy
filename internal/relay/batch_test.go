@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jtoba66/speakeasy/internal/chain"
+	"github.com/speakeasy-gno/speakeasy/internal/chain"
 )
 
 func postBatch(t *testing.T, h http.Handler, reqs []Request) (*httptest.ResponseRecorder, map[string]any) {

@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"github.com/consensys/gnark-crypto/ecc/bn254/fr"
-	"github.com/jtoba66/speakeasy/internal/merkle"
-	"github.com/jtoba66/speakeasy/internal/note"
-	"github.com/jtoba66/speakeasy/internal/zk"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/note"
+	"github.com/speakeasy-gno/speakeasy/internal/zk"
 )
 
 // A full two-party ceremony on the real circuits, then proofs with the keys.

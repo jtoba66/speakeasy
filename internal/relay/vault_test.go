@@ -14,12 +14,12 @@ import (
 	"github.com/consensys/gnark/backend/groth16"
 	"github.com/gnolang/gno/tm2/pkg/crypto"
 
-	"github.com/jtoba66/speakeasy/internal/adapter"
-	"github.com/jtoba66/speakeasy/internal/chain"
-	"github.com/jtoba66/speakeasy/internal/merkle"
-	"github.com/jtoba66/speakeasy/internal/shielded"
-	"github.com/jtoba66/speakeasy/internal/vault"
-	"github.com/jtoba66/speakeasy/internal/zk"
+	"github.com/speakeasy-gno/speakeasy/internal/adapter"
+	"github.com/speakeasy-gno/speakeasy/internal/chain"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/shielded"
+	"github.com/speakeasy-gno/speakeasy/internal/vault"
+	"github.com/speakeasy-gno/speakeasy/internal/zk"
 )
 
 type fakeVault struct {

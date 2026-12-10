@@ -6,7 +6,7 @@ import (
 
 	"github.com/consensys/gnark/backend/groth16"
 
-	"github.com/jtoba66/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
 )
 
 // GnoSource renders verifying keys as Gno constants for the pool realm.

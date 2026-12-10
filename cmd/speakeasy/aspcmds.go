@@ -11,7 +11,7 @@ import (
 
 	"github.com/consensys/gnark-crypto/ecc/bn254/fr"
 
-	"github.com/jtoba66/speakeasy/internal/asp"
+	"github.com/speakeasy-gno/speakeasy/internal/asp"
 )
 
 const aspUsage = `usage: speakeasy asp <command> [flags]

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jtoba66/speakeasy/internal/ceremony"
+	"github.com/speakeasy-gno/speakeasy/internal/ceremony"
 )
 
 // ServeScreen is the coordinator operator's live terminal screen: the

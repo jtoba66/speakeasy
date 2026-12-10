@@ -9,9 +9,9 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bn254/fr"
 	"github.com/gnolang/gno/gnovm/pkg/gnolang"
 
-	"github.com/jtoba66/speakeasy/internal/merkle"
-	"github.com/jtoba66/speakeasy/internal/note"
-	"github.com/jtoba66/speakeasy/internal/zk"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/note"
+	"github.com/speakeasy-gno/speakeasy/internal/zk"
 )
 
 // The association-set code paths only run in a pool deployed with a

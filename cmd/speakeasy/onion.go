@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/jtoba66/speakeasy/internal/relay"
-	"github.com/jtoba66/speakeasy/internal/tor"
+	"github.com/speakeasy-gno/speakeasy/internal/relay"
+	"github.com/speakeasy-gno/speakeasy/internal/tor"
 )
 
 // startOnion publishes a Tor onion service and returns its URL as soon as

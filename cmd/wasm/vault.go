@@ -16,12 +16,12 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bn254/fr"
 	"github.com/gnolang/gno/tm2/pkg/crypto"
 
-	"github.com/jtoba66/speakeasy/internal/adapter"
-	"github.com/jtoba66/speakeasy/internal/merkle"
-	"github.com/jtoba66/speakeasy/internal/note"
-	"github.com/jtoba66/speakeasy/internal/shielded"
-	"github.com/jtoba66/speakeasy/internal/vault"
-	"github.com/jtoba66/speakeasy/internal/zk"
+	"github.com/speakeasy-gno/speakeasy/internal/adapter"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/note"
+	"github.com/speakeasy-gno/speakeasy/internal/shielded"
+	"github.com/speakeasy-gno/speakeasy/internal/vault"
+	"github.com/speakeasy-gno/speakeasy/internal/zk"
 )
 
 // Vault state: the account, its own note tree (separate from the pool's)

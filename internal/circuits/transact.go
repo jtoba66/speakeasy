@@ -5,7 +5,7 @@ import (
 	"github.com/consensys/gnark/frontend"
 	"github.com/consensys/gnark/std/algebra/native/twistededwards"
 
-	"github.com/jtoba66/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
 )
 
 // Ins and Outs are the notes a Transact proof spends and creates.

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jtoba66/speakeasy/internal/chain"
-	"github.com/jtoba66/speakeasy/internal/tor"
-	"github.com/jtoba66/speakeasy/internal/tor/sockstest"
+	"github.com/speakeasy-gno/speakeasy/internal/chain"
+	"github.com/speakeasy-gno/speakeasy/internal/tor"
+	"github.com/speakeasy-gno/speakeasy/internal/tor/sockstest"
 )
 
 // resetNet clears per-process network state between cases.

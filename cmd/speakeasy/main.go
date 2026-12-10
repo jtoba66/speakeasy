@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/jtoba66/speakeasy/internal/chain"
+	"github.com/speakeasy-gno/speakeasy/internal/chain"
 
 	"github.com/consensys/gnark/logger"
 )

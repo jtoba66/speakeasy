@@ -7,9 +7,9 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bn254/fr"
 	"github.com/consensys/gnark/frontend"
 
-	"github.com/jtoba66/speakeasy/internal/circuits"
-	"github.com/jtoba66/speakeasy/internal/merkle"
-	"github.com/jtoba66/speakeasy/internal/note"
+	"github.com/speakeasy-gno/speakeasy/internal/circuits"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/note"
 )
 
 func vars(s [merkle.Depth]fr.Element) (out [merkle.Depth]frontend.Variable) {

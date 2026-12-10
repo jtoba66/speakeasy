@@ -9,9 +9,9 @@ import (
 	"github.com/gnolang/gno/gno.land/pkg/gnoclient"
 	"github.com/gnolang/gno/tm2/pkg/crypto/keys"
 
-	"github.com/jtoba66/speakeasy/internal/chain"
-	"github.com/jtoba66/speakeasy/internal/wallet"
-	"github.com/jtoba66/speakeasy/internal/zk"
+	"github.com/speakeasy-gno/speakeasy/internal/chain"
+	"github.com/speakeasy-gno/speakeasy/internal/wallet"
+	"github.com/speakeasy-gno/speakeasy/internal/zk"
 )
 
 // chainFlags are shared by every command that talks to a node.

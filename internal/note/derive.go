@@ -5,7 +5,7 @@ import (
 
 	"github.com/consensys/gnark-crypto/ecc/bn254/fr"
 
-	"github.com/jtoba66/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
 )
 
 // Derived pool notes. A note made with Derive is a function of the

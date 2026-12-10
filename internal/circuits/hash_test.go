@@ -8,7 +8,7 @@ import (
 	"github.com/consensys/gnark/frontend"
 	"github.com/consensys/gnark/test"
 
-	"github.com/jtoba66/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
 )
 
 type hashCircuit struct {

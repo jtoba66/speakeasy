@@ -14,7 +14,7 @@ import (
 	"github.com/gnolang/gno/gnovm/pkg/gnolang"
 	"github.com/gnolang/gno/tm2/pkg/std"
 
-	"github.com/jtoba66/speakeasy/internal/chain"
+	"github.com/speakeasy-gno/speakeasy/internal/chain"
 )
 
 type fakeCaller struct{ called *bool }

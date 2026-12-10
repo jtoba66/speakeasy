@@ -10,7 +10,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/jtoba66/speakeasy/internal/ceremonytui"
+	"github.com/speakeasy-gno/speakeasy/internal/ceremonytui"
 )
 
 // Set at release time with -ldflags "-X main.coordinator=... -X main.version=...".

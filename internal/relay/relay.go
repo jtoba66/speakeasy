@@ -25,8 +25,8 @@ import (
 	"github.com/consensys/gnark/backend/groth16"
 	"github.com/gnolang/gno/tm2/pkg/crypto"
 
-	"github.com/jtoba66/speakeasy/internal/chain"
-	"github.com/jtoba66/speakeasy/internal/zk"
+	"github.com/speakeasy-gno/speakeasy/internal/chain"
+	"github.com/speakeasy-gno/speakeasy/internal/zk"
 )
 
 // Info is served at GET /v1/info. Clients need Address and Fee before

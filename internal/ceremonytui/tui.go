@@ -17,7 +17,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/jtoba66/speakeasy/internal/ceremony"
+	"github.com/speakeasy-gno/speakeasy/internal/ceremony"
 )
 
 // Options configures a run.

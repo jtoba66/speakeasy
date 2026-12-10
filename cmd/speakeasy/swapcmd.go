@@ -7,11 +7,11 @@ import (
 
 	"github.com/gnolang/gno/gnovm/pkg/gnolang"
 
-	"github.com/jtoba66/speakeasy/internal/adapter"
-	"github.com/jtoba66/speakeasy/internal/chain"
-	"github.com/jtoba66/speakeasy/internal/relay"
-	"github.com/jtoba66/speakeasy/internal/vault"
-	"github.com/jtoba66/speakeasy/internal/zk"
+	"github.com/speakeasy-gno/speakeasy/internal/adapter"
+	"github.com/speakeasy-gno/speakeasy/internal/chain"
+	"github.com/speakeasy-gno/speakeasy/internal/relay"
+	"github.com/speakeasy-gno/speakeasy/internal/vault"
+	"github.com/speakeasy-gno/speakeasy/internal/zk"
 )
 
 // maxSwapGas caps a relayer's gas fee for a private swap from the GNOT

@@ -7,7 +7,7 @@ import (
 
 	"github.com/consensys/gnark/backend/groth16"
 
-	"github.com/jtoba66/speakeasy/internal/zk"
+	"github.com/speakeasy-gno/speakeasy/internal/zk"
 )
 
 // devOrigin heads vk.gno files written from single-party keys.

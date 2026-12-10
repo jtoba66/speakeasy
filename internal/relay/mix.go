@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jtoba66/speakeasy/internal/chain"
+	"github.com/speakeasy-gno/speakeasy/internal/chain"
 )
 
 // Timing mixing. A relayer that submits each request the moment it

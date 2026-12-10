@@ -1,4 +1,4 @@
-module github.com/jtoba66/speakeasy
+module github.com/speakeasy-gno/speakeasy
 
 go 1.25.9
 

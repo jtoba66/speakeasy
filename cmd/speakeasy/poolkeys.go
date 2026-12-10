@@ -8,10 +8,10 @@ import (
 
 	"github.com/consensys/gnark-crypto/ecc/bn254/fr"
 
-	"github.com/jtoba66/speakeasy/internal/chain"
-	"github.com/jtoba66/speakeasy/internal/note"
-	"github.com/jtoba66/speakeasy/internal/shielded"
-	"github.com/jtoba66/speakeasy/internal/wallet"
+	"github.com/speakeasy-gno/speakeasy/internal/chain"
+	"github.com/speakeasy-gno/speakeasy/internal/note"
+	"github.com/speakeasy-gno/speakeasy/internal/shielded"
+	"github.com/speakeasy-gno/speakeasy/internal/wallet"
 )
 
 // poolAccount returns the shielded account whose key derives this

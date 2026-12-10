@@ -50,7 +50,7 @@ system with verifiable viewing keys.
 > does not describe a system ready for real funds. Section 10 lists the
 > steps between here and there.
 >
-> The source code is at github.com/jtoba66/speakeasy and the app at
+> The source code is at github.com/speakeasy-gno/speakeasy and the app at
 > usespeakeasy.app.
 
 ## 1. What a user sees

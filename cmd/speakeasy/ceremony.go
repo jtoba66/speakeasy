@@ -15,10 +15,10 @@ import (
 
 	"github.com/consensys/gnark/backend/groth16"
 
-	"github.com/jtoba66/speakeasy/internal/ceremony"
-	"github.com/jtoba66/speakeasy/internal/ceremonytui"
-	"github.com/jtoba66/speakeasy/internal/relay"
-	"github.com/jtoba66/speakeasy/internal/zk"
+	"github.com/speakeasy-gno/speakeasy/internal/ceremony"
+	"github.com/speakeasy-gno/speakeasy/internal/ceremonytui"
+	"github.com/speakeasy-gno/speakeasy/internal/relay"
+	"github.com/speakeasy-gno/speakeasy/internal/zk"
 )
 
 // ceremonyOrigin heads vk.gno files written by seal2.

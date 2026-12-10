@@ -5,7 +5,7 @@ package main
 import (
 	"syscall/js"
 
-	"github.com/jtoba66/speakeasy/internal/ceremony"
+	"github.com/speakeasy-gno/speakeasy/internal/ceremony"
 )
 
 // ceremonyContribute(stateBytes) -> {state: Uint8Array, sha256}: adds a

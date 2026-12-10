@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/jtoba66/speakeasy/internal/tor/sockstest"
+	"github.com/speakeasy-gno/speakeasy/internal/tor/sockstest"
 )
 
 func main() {

@@ -12,13 +12,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jtoba66/speakeasy/internal/asp"
-	"github.com/jtoba66/speakeasy/internal/chain"
-	"github.com/jtoba66/speakeasy/internal/relay"
-	"github.com/jtoba66/speakeasy/internal/shielded"
-	"github.com/jtoba66/speakeasy/internal/vault"
-	"github.com/jtoba66/speakeasy/internal/wallet"
-	"github.com/jtoba66/speakeasy/internal/zk"
+	"github.com/speakeasy-gno/speakeasy/internal/asp"
+	"github.com/speakeasy-gno/speakeasy/internal/chain"
+	"github.com/speakeasy-gno/speakeasy/internal/relay"
+	"github.com/speakeasy-gno/speakeasy/internal/shielded"
+	"github.com/speakeasy-gno/speakeasy/internal/vault"
+	"github.com/speakeasy-gno/speakeasy/internal/wallet"
+	"github.com/speakeasy-gno/speakeasy/internal/zk"
 )
 
 const defaultVault = "gno.land/r/speakeasy/vault"

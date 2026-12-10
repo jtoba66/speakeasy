@@ -9,7 +9,7 @@ import (
 
 	"github.com/consensys/gnark-crypto/ecc/bn254/fr"
 
-	"github.com/jtoba66/speakeasy/internal/shielded"
+	"github.com/speakeasy-gno/speakeasy/internal/shielded"
 )
 
 // An audit turns a viewing key's view of the vault into transactions.

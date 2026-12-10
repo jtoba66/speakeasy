@@ -8,7 +8,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"github.com/jtoba66/speakeasy/internal/shielded"
+	"github.com/speakeasy-gno/speakeasy/internal/shielded"
 	"strconv"
 	"strings"
 	"sync"
@@ -22,7 +22,7 @@ import (
 	"github.com/gnolang/gno/tm2/pkg/crypto"
 	"github.com/gnolang/gno/tm2/pkg/std"
 
-	"github.com/jtoba66/speakeasy/internal/merkle"
+	"github.com/speakeasy-gno/speakeasy/internal/merkle"
 )
 
 // DefaultPool is the realm path used when none is given.

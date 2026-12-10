@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jtoba66/speakeasy/internal/ceremony"
+	"github.com/speakeasy-gno/speakeasy/internal/ceremony"
 )
 
 func TestClipKeepsColors(t *testing.T) {
