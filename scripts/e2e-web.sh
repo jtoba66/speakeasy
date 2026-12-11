@@ -13,6 +13,8 @@ GNOKEY=${GNOKEY:-gnokey}
 WORK=$(mktemp -d)
 CLI="$WORK/speakeasy"
 REMOTE=http://127.0.0.1:26657
+APP_PORT=${APP_PORT:-8090}
+APP=http://127.0.0.1:$APP_PORT
 pids=()
 cleanup() { for p in "${pids[@]:-}"; do [[ -n "$p" ]] && kill "$p" 2>/dev/null || true; done; }
 trap cleanup EXIT
@@ -22,6 +24,7 @@ make web >/dev/null
 KEYS=${SPEAKEASY_KEYS:-keys/ceremony}
 [[ -f $KEYS/transact.pk ]] || { echo "$KEYS has no proving keys: run make keys, or use throwaway ones (SPEAKEASY_KEYS=keys/dev make setup vectors)" >&2; exit 1; }
 if curl -sf "$REMOTE/status" >/dev/null 2>&1; then echo "something already serves $REMOTE"; exit 1; fi
+if curl -s -o /dev/null "$APP/" 2>/dev/null; then echo "something already serves $APP (set APP_PORT)"; exit 1; fi
 
 RELAYER_MNEMONIC=$("$GNOKEY" generate)
 USER_MNEMONIC=$("$GNOKEY" generate)
@@ -53,15 +56,19 @@ SPEAKEASY_MNEMONIC="$RELAYER_MNEMONIC" "$CLI" relay -listen 127.0.0.1:8545 -rate
 pids+=($!)
 node tests/web/flaky-relayer.mjs 8547 http://127.0.0.1:8545 >"$WORK/flaky.log" 2>&1 &
 pids+=($!)
-SPEAKEASY_MNEMONIC="$USER_MNEMONIC" "$CLI" web -dev-signer -listen 127.0.0.1:8090 -chain-name "Local gnodev" \
-  -relayer-url http://127.0.0.1:8545 -vault "$VAULT" \
+# A node that never answers is listed first, so every chain read also tests
+# that the app moves past a hanging node quickly.
+node tests/web/hanging-node.mjs 8549 >"$WORK/hanging.log" 2>&1 &
+pids+=($!)
+SPEAKEASY_MNEMONIC="$USER_MNEMONIC" "$CLI" web -dev-signer -listen 127.0.0.1:$APP_PORT -chain-name "Local gnodev" \
+  -relayer-url http://127.0.0.1:8545 -vault "$VAULT" -public-rpc http://127.0.0.1:8549,$REMOTE \
   -vault-relayer-url http://127.0.0.1:8547,http://127.0.0.1:8545 >"$WORK/web.log" 2>&1 &
 pids+=($!)
-for _ in $(seq 1 60); do curl -sf http://127.0.0.1:8090/config.json >/dev/null && curl -sf http://127.0.0.1:8545/v1/vault/info >/dev/null && break; sleep 0.5; done
+for _ in $(seq 1 60); do curl -sf $APP/config.json >/dev/null && curl -sf http://127.0.0.1:8545/v1/vault/info >/dev/null && break; sleep 0.5; done
 
 (cd tests/web && [[ -d node_modules ]] || npm install --no-audit --no-fund >/dev/null)
 SHOTS="${SHOTS:-$WORK/shots}"; mkdir -p "$SHOTS"
-PROTOCOL_BPS="$BPS" FLAKY_RELAYER=127.0.0.1:8547 BOB_ADDR="$BOB_ADDR" RECIPIENT="$RECIPIENT" RECIPIENT2="$RECIPIENT2" SHOTS="$SHOTS" node tests/web/app.mjs ||
+PROTOCOL_BPS="$BPS" FLAKY_RELAYER=127.0.0.1:8547 BOB_ADDR="$BOB_ADDR" RECIPIENT="$RECIPIENT" RECIPIENT2="$RECIPIENT2" SHOTS="$SHOTS" APP_URL="$APP/" node tests/web/app.mjs ||
   { tail -n 20 "$WORK/web.log" "$WORK/relay.log"; exit 1; }
 for _ in $(seq 1 30); do
   "$CLI" vault balance -pool "$VAULT" -wallet "$WORK/bob.json" >"$WORK/bob.txt" && grep -q "balance: 700000 ugnot spendable" "$WORK/bob.txt" && break
@@ -70,12 +77,13 @@ done
 cat "$WORK/bob.txt"
 grep -q "balance: 700000 ugnot" "$WORK/bob.txt" || { echo "FAIL: bob should have received 0.7 GNOT privately"; exit 1; }
 grep -q "refused POST" "$WORK/flaky.log" || { echo "FAIL: the flaky relayer was never tried"; exit 1; }
+grep -q "held POST" "$WORK/hanging.log" || { echo "FAIL: the hanging node was never tried"; exit 1; }
 if [[ "$BPS" != 0 ]]; then
   tb=$(curl -s "$REMOTE" -H 'Content-Type: application/json' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"abci_query\",\"params\":{\"path\":\"bank/balances/$TREASURY\",\"data\":\"\"}}" |
     python3 -c 'import sys,json,base64,re; d=json.load(sys.stdin)["result"]["response"]["ResponseBase"]["Data"]; m=re.search(r"(\d+)ugnot", base64.b64decode(d or b"").decode()); print(m.group(1) if m else 0)')
   echo "treasury $TREASURY received $tb ugnot"
   [[ "$tb" -gt 0 ]] || { echo "FAIL: the treasury received no protocol fee"; exit 1; }
 fi
-A11Y_APP_URL=http://127.0.0.1:8090/ node tests/web/a11y.mjs
+A11Y_APP_URL=$APP/ node tests/web/a11y.mjs
 echo "screenshots in $SHOTS"
 echo "E2E WEB PASS"

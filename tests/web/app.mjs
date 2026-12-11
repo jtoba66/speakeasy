@@ -247,6 +247,14 @@ await shot(page, "11-audit");
 const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#a-csv")]);
 const csv = fs.readFileSync(await dl.path(), "utf8");
 if (!csv.startsWith("seq,type,received_gnot")) throw new Error("csv header");
+// The printed report (Print or save PDF) shows addresses and hashes in full.
+await page.evaluate(() => document.body.classList.add("print-audit"));
+await page.emulateMedia({ media: "print" });
+const printed = await page.$eval("#a-rows", (e) => e.innerText);
+await page.emulateMedia({ media: "screen" });
+await page.evaluate(() => document.body.classList.remove("print-audit"));
+if (printed.includes("…")) throw new Error(`printed audit report shortens values: ${printed}`);
+if (!/deposit by g1[0-9a-z]{38}/.test(printed)) throw new Error(`printed audit report has no full depositor address: ${printed}`);
 await page.click("#m-audit [data-close]");
 
 step("reveal the Secret Recovery Key behind the device password, disconnect, restore");

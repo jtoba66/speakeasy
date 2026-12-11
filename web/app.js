@@ -52,34 +52,60 @@ function prover(fn, ...args) {
 }
 
 // cfg.rpc may list several nodes, comma separated. A call goes to the node
-// that last answered and moves on only when a node cannot be reached; an
-// error a node returns about the query itself is final. A node is used only
-// after it says it serves cfg.chainId.
+// that last answered and moves on only when a node cannot be reached or is
+// too slow; an error a node returns about the query itself is final. A node
+// is used only after it says it serves cfg.chainId. The first call asks
+// every node at once and starts with whichever answers first, so a node
+// that hangs costs at most one short wait.
 const rpcList = () => String(cfg.rpc || "").split(",").map((u) => u.trim()).filter(Boolean);
+const ONION = /\.onion$/i.test(location.hostname);
+const PROBE_MS = 5000; // the first, parallel status check
+// A query can return a large page, and Tor adds seconds to every request.
+const CALL_MS = ONION ? 30000 : 15000;
 let rpcAt = 0;
 const rpcOk = new Set();
-async function rpcPost(url, method, params) {
+async function rpcPost(url, method, params, ms = CALL_MS) {
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 20000);
+  const timer = setTimeout(() => ctl.abort(), ms);
   try {
     const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: ctl.signal });
     return await res.json();
   } finally { clearTimeout(timer); }
 }
+async function probe(url, ms = CALL_MS) {
+  const st = await rpcPost(url, "status", {}, ms);
+  if (st.result.node_info.network !== cfg.chainId) throw new Error("wrong network");
+  rpcOk.add(url);
+}
+let picking = null;
+function pickNode() {
+  if (!picking) {
+    picking = (async () => {
+      // Promise.any settles on the first node that serves this chain. If
+      // none answers that fast (a slow connection), rpcCall's loop below
+      // tries each node in turn with the full wait.
+      const list = rpcList();
+      if (list.length < 2) return;
+      const k = await Promise.any(list.map((u, i) => probe(u, PROBE_MS).then(() => i))).catch(() => -1);
+      if (k >= 0) rpcAt = k;
+    })();
+  }
+  return picking;
+}
 async function rpcCall(method, params) {
+  await pickNode();
   const list = rpcList();
   for (let i = 0; i < list.length; i++) {
     const k = (rpcAt + i) % list.length;
     try {
-      if (!rpcOk.has(list[k])) {
-        const st = await rpcPost(list[k], "status", {});
-        if (st.result.node_info.network !== cfg.chainId) continue;
-        rpcOk.add(list[k]);
-      }
+      if (!rpcOk.has(list[k])) await probe(list[k]);
       const j = await rpcPost(list[k], method, params);
       rpcAt = k;
       return j;
-    } catch { /* unreachable: try the next node */ }
+    } catch {
+      // Unreachable or too slow: check it again before it is used next.
+      rpcOk.delete(list[k]);
+    }
   }
   throw new Error("chain unreachable");
 }
@@ -230,7 +256,6 @@ document.addEventListener("click", (e) => {
 });
 const copy = (text, what) => navigator.clipboard.writeText(text).then(() => toast(`${what} copied`), () => toast("Could not copy", "Select the text and copy it by hand.", true));
 
-const ONION = /\.onion$/i.test(location.hostname);
 async function boot() {
   try { cfg = await (await fetch("config.json", { cache: "no-cache" })).json(); }
   catch { setNet("no config.json", false); return; }
@@ -455,12 +480,26 @@ $("w-audit").onclick = () => { $("m-connect").close(); openAudit(false); };
 // Requests that open an Adena popup go through withAdena, and background
 // account checks wait until none is open: a wallet can drop a request that
 // arrives while another is pending, which made buttons need a second click.
+// A check asked for while a popup is open runs once the popup closes, so a
+// switch Adena reports in the meantime is not lost.
 let adenaBusy = 0;
+let syncLater = false;
 async function withAdena(f) {
   adenaBusy++;
-  try { return await f(window.adena); } finally { adenaBusy--; }
+  try { return await f(window.adena); } finally {
+    if (--adenaBusy === 0 && syncLater) { syncLater = false; syncAccount(true); }
+  }
 }
-const backgroundSync = () => { if (!adenaBusy) syncAccount(true); };
+const backgroundSync = () => { if (adenaBusy) syncLater = true; else syncAccount(true); };
+// Adena's changedNetwork event names the new network, so the page follows it
+// even when the account check after it gets no answer.
+function networkChanged(chainId) {
+  if (typeof chainId === "string" && chainId && session && session.kind === "adena" && session.chainId !== chainId) {
+    session.chainId = chainId;
+    render();
+  }
+  backgroundSync();
+}
 
 // Follow account and network switches in Adena. The private balance stays
 // unlocked; only the account that signs and pays changes.
@@ -470,7 +509,7 @@ function watchAdena() {
   watchingAdena = true;
   if (typeof window.adena.On === "function") {
     window.adena.On("changedAccount", backgroundSync);
-    window.adena.On("changedNetwork", backgroundSync);
+    window.adena.On("changedNetwork", networkChanged);
   }
   // Adena only reports accounts connected to this site, so also re-check
   // when the tab comes back. Signing always re-checks first.
@@ -514,7 +553,15 @@ async function switchNetwork() {
     }
     return r;
   });
-  await syncAccount(false);
+  // Adena answers success (or "already on it") only once it has saved the
+  // switch, so trust that; then let a short recheck catch up the account.
+  const ok = r && (r.status === "success" || r.type === "REDUNDANT_CHANGE_REQUEST");
+  if (ok && session && session.kind === "adena") session.chainId = cfg.chainId;
+  for (let i = 0; i < 8 && session && session.chainId !== cfg.chainId; i++) {
+    await syncAccount(false);
+    if (session && session.chainId !== cfg.chainId) await new Promise((done) => setTimeout(done, 250));
+  }
+  if (!session) return;
   if (session.chainId !== cfg.chainId) throw new Error((r && r.message) || `Adena is still on ${session.chainId}. Switch to ${cfg.chainId} in its network menu.`);
   toast("Network switched", cfg.chainName || cfg.chainId);
   render();
@@ -1485,13 +1532,27 @@ function renderAudit() {
     cell(r.inU ? fmt(r.inU) : "", "num");
     cell(r.outU ? fmt(r.outU) : "", "num");
     cell((r.net > 0 ? "+" : r.net < 0 ? "−" : "") + fmt(Math.abs(r.net)), `num ${r.net > 0 ? "pos" : r.net < 0 ? "neg" : ""}`);
+    // Addresses and hashes are shortened on screen; the printed report
+    // (Print or save PDF) shows them in full, as the CSV does.
     const bits = [];
-    if (r.status !== "settled") bits.push(r.status);
-    if (r.origin) bits.push(`deposit by ${short(r.origin)}`);
-    if (r.to) bits.push(`to ${short(r.to)}`);
-    if (r.when) bits.push(r.when);
-    if (r.tx) bits.push(`tx ${short(r.tx)}`);
-    cell(bits.join(" · "), "det");
+    if (r.status !== "settled") bits.push([r.status]);
+    if (r.origin) bits.push(["deposit by ", r.origin]);
+    if (r.to) bits.push(["to ", r.to]);
+    if (r.when) bits.push([r.when]);
+    if (r.tx) bits.push(["tx ", r.tx]);
+    const det = cell("", "det");
+    bits.forEach(([text, full], i) => {
+      if (i) det.append(" · ");
+      det.append(text);
+      if (!full) return;
+      const ab = document.createElement("span");
+      ab.className = "ab";
+      ab.textContent = short(full);
+      const all = document.createElement("span");
+      all.className = "full mono";
+      all.textContent = full;
+      det.append(ab, all);
+    });
     body.append(tr);
   }
 }
